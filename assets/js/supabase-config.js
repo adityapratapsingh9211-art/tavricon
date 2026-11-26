@@ -74,6 +74,11 @@
   function getClient() {
     if (supabaseInstance) return supabaseInstance;
 
+    // Do NOT initialize or make network requests if unconfigured/placeholder
+    if (!isConfigured()) {
+      return null;
+    }
+
     const cfg = getConfig();
     if (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function') {
       try {

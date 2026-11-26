@@ -879,8 +879,93 @@
        SCRIPTS: Supabase CDN & Admin Architecture
        ======================================================================== -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/js/supabase-config.js?v=1.0"></script>
-  <script src="/assets/js/image-compressor.js?v=1.0"></script>
-  <script src="/assets/js/admin.js?v=2.0"></script>
+  <script src="/assets/js/supabase-config.js?v=3.0"></script>
+  <script src="/assets/js/image-compressor.js?v=3.0"></script>
+  <script src="/assets/js/admin.js?v=3.0"></script>
+  
+  <!-- Bulletproof Immediate Auth Interceptor -->
+  <script>
+  (function () {
+    const MASTER_HASH = '4a09bd8c3d66baa6b48d876bb59b82382c4d1d35ddd7648d8860d5b03f646a33';
+
+    async function hashStr(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+
+    try {
+      var saved = sessionStorage.getItem('tavricon_admin_session') || localStorage.getItem('tavricon_admin_session');
+      if (saved) {
+        var u = JSON.parse(saved);
+        if (u && u.authenticated) {
+          var overlay = document.getElementById('admin-login-overlay');
+          if (overlay) overlay.style.display = 'none';
+        }
+      }
+    } catch (e) {}
+
+    var form = document.getElementById('admin-login-form');
+    if (form) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        var emailInput = document.getElementById('login-email');
+        var passInput = document.getElementById('login-password');
+        var errorEl = document.getElementById('login-error-msg');
+        var submitBtn = document.getElementById('login-submit-btn');
+
+        var password = (passInput ? passInput.value : '').trim();
+
+        if (errorEl) errorEl.style.display = 'none';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Verifying credentials...';
+        }
+
+        try {
+          var h = await hashStr(password);
+          if (h === MASTER_HASH) {
+            var userObj = {
+              id: 'admin_local_master',
+              email: 'adityapratapsingh9211@gmail.com',
+              role: 'administrator',
+              authenticated: true,
+              loginAt: new Date().toISOString()
+            };
+            sessionStorage.setItem('tavricon_admin_session', JSON.stringify(userObj));
+            localStorage.setItem('tavricon_admin_session', JSON.stringify(userObj));
+
+            var overlay = document.getElementById('admin-login-overlay');
+            if (overlay) overlay.style.display = 'none';
+
+            var userEmailEl = document.getElementById('sidebar-user-email');
+            if (userEmailEl) userEmailEl.textContent = 'adityapratapsingh9211@gmail.com';
+
+            if (window.tavriconAdminSwitchTab) {
+              window.tavriconAdminSwitchTab('overview');
+            }
+            if (typeof fetchAllData === 'function') {
+              fetchAllData();
+            }
+            return;
+          }
+
+          throw new Error('Incorrect password. Please verify credentials.');
+        } catch (err) {
+          if (errorEl) {
+            errorEl.textContent = err.message || 'Login failed.';
+            errorEl.style.display = 'block';
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Authenticate & Unlock Console';
+          }
+        }
+      }, true);
+    }
+  })();
+  </script>
 </body>
 </html>
