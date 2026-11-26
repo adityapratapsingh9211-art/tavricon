@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Strict Security & Anti-Crawling Directive -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="googlebot" content="noindex, nofollow">
+  
+  <title>TAVRICON Mission Control | Admin Console</title>
+
+  <!-- Favicon & Brand Icons -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/logo/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/logo/favicon-32x32.png">
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Admin Design System -->
+  <link rel="stylesheet" href="/assets/css/admin.css?v=1.0">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ========================================================================
+       AUTHENTICATION / LOGIN OVERLAY
+       ======================================================================== -->
+  <div id="admin-login-overlay" class="admin-login-overlay" style="display: flex;">
+    <div class="login-card">
+      <div class="login-brand-header">
+        <img src="/assets/images/logo/tavricon-mark-full.png" alt="TAVRICON" class="login-logo" onerror="this.src='/favicon.ico'">
+        <h1 class="login-title">TAVRICON Admin</h1>
+        <p class="login-subtitle">Private Mission Control & SEO Engine</p>
+      </div>
+
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-email">Admin Email Address</label>
+          <input type="email" id="login-email" class="form-control" placeholder="adityapratapsingh9211@gmail.com" required autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <input type="password" id="login-password" class="form-control" placeholder="••••••••••••" required autocomplete="current-password">
+        </div>
+
+        <div id="login-error-msg" class="login-error-msg" style="display: none;"></div>
+
+        <button type="submit" id="login-submit-btn" class="btn-admin btn-primary" style="width: 100%; margin-top: 10px;">
+          Authenticate & Unlock Console
+        </button>
+      </form>
+
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--admin-border-subtle); font-size: 0.78rem; color: var(--admin-text-faint); text-align: center; line-height: 1.5;">
+        🔒 Protected by Supabase Auth with Row-Level Security (RLS).<br>
+        Search engine indexers & bots strictly disallowed.
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN ADMIN DASHBOARD LAYOUT
+       ======================================================================== -->
+  <div class="admin-layout">
+    
+    <!-- Left Navigation Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/images/logo/tavricon-mark-full.png" alt="TAVRICON Logo" class="brand-logo" onerror="this.src='/favicon.ico'">
+        <div class="brand-text">
+          <span class="brand-name">TAVRICON</span>
+          <span class="brand-badge">ADMIN</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Command Center</div>
+        <button type="button" class="nav-item-btn active" data-tab="overview">
+          <span class="nav-icon">📊</span>
+          <span>Overview</span>
+        </button>
+
+        <div class="nav-section-label">SEO & Visibility</div>
+        <button type="button" class="nav-item-btn" data-tab="seo-metadata">
+          <span class="nav-icon">🎯</span>
+          <span>Page SEO & Metadata</span>
+        </button>
+        <button type="button" class="nav-item-btn" data-tab="global-nap">
+          <span class="nav-icon">📍</span>
+          <span>NAP & Local Schema</span>
+        </button>
+        <button type="button" class="nav-item-btn" data-tab="sitemap-indexnow">
+          <span class="nav-icon">🚀</span>
+          <span>Sitemap & IndexNow</span>
+        </button>
+        <button type="button" class="nav-item-btn" data-tab="redirects-manager">
+          <span class="nav-icon">🔀</span>
+          <span>301 Redirects</span>
+        </button>
+
+        <div class="nav-section-label">Content Engines</div>
+        <button type="button" class="nav-item-btn" data-tab="blog-publisher">
+          <span class="nav-icon">✍️</span>
+          <span>Blog & AEO Publisher</span>
+        </button>
+        <button type="button" class="nav-item-btn" data-tab="case-studies">
+          <span class="nav-icon">🏆</span>
+          <span>Case Studies</span>
+        </button>
+        <button type="button" class="nav-item-btn" data-tab="services-stats">
+          <span class="nav-icon">📈</span>
+          <span>Services & Stats</span>
+        </button>
+
+        <div class="nav-section-label">System</div>
+        <button type="button" class="nav-item-btn" data-tab="api-settings">
+          <span class="nav-icon">⚙️</span>
+          <span>API & Credentials</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <span class="user-role">ADMINISTRATOR</span>
+          <span id="sidebar-user-email" class="user-email">adityapratapsingh9211@gmail.com</span>
+        </div>
+        <button type="button" id="admin-logout-btn" class="logout-btn" title="Sign Out">
+          🚪 Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="admin-main-wrap">
+      
+      <!-- Top Action Bar -->
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-sidebar-toggle" class="mobile-menu-toggle" aria-label="Toggle Menu">
+            ☰
+          </button>
+          <div class="breadcrumb-trail">
+            <span>Tavricon Console</span>
+            <span class="breadcrumb-sep">/</span>
+            <span id="topbar-current-title" class="breadcrumb-active">Overview</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div id="topbar-status-pill" class="status-pill offline">
+            <span class="pulse-dot"></span>
+            <span>Checking Cloud...</span>
+          </div>
+
+          <button type="button" id="topbar-ping-indexnow" class="btn-admin btn-secondary" title="Ping Search Engines Now">
+            ⚡ Quick IndexNow
+          </button>
+
+          <a href="/" target="_blank" rel="noopener" class="btn-admin btn-ghost">
+            🌐 View Live Site
+          </a>
+        </div>
+      </header>
+
+      <!-- Dynamic Tab Panes -->
+      <main class="admin-body">
+
+        <!-- ====================================================================
+             1. TAB: OVERVIEW
+             ==================================================================== -->
+        <section id="tab-overview" class="tab-pane active">
+          <div class="admin-card welcome-card">
+            <div class="welcome-copy">
+              <h2>Welcome to TAVRICON Mission Control</h2>
+              <p>Manage your high-performance growth marketing infrastructure: edit SEO meta tags live with character limits, publish AEO/GEO-optimized blog articles, update LocalBusiness schema, and ping search engines instantly.</p>
+            </div>
+            <div class="welcome-quick-actions">
+              <button type="button" class="btn-admin btn-primary" onclick="window.tavriconAdminSwitchTab('seo-metadata')">
+                🎯 Edit Page SEO
+              </button>
+              <button type="button" class="btn-admin btn-secondary" onclick="window.tavriconAdminSwitchTab('blog-publisher')">
+                ✍️ Write Article
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Metrics Grid -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Published Blog Posts</div>
+              <div id="metric-published-posts" class="metric-value">--</div>
+              <div class="metric-subtext">AEO & Direct Answer Snippets</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Published Case Studies</div>
+              <div id="metric-published-cases" class="metric-value">--</div>
+              <div class="metric-subtext">Verified Client Milestones</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Last Database Sync</div>
+              <div id="metric-last-sync" class="metric-value" style="font-size: 1.15rem;">Checking...</div>
+              <div class="metric-subtext">Supabase Cloud State</div>
+            </div>
+          </div>
+
+          <!-- Shortcuts Grid -->
+          <div class="form-grid-2" style="margin-top: 24px;">
+            <div class="admin-card">
+              <h3 style="font-size: 1.05rem; margin-bottom: 12px; color: var(--admin-cyan);">Live SEO Health Guidelines</h3>
+              <ul style="color: var(--admin-text-secondary); font-size: 0.88rem; line-height: 1.8; padding-left: 20px;">
+                <li><strong>Page Titles</strong>: Keep between 50–60 characters to prevent Google SERP truncation.</li>
+                <li><strong>Meta Descriptions</strong>: Keep between 135–160 characters with clear value proposition and CTA.</li>
+                <li><strong>Direct Answer Box</strong>: 40–60 words positioned at article tops to trigger Google Featured Snippets and Perplexity/ChatGPT citations.</li>
+                <li><strong>LocalBusiness Schema</strong>: Injects Jaipur address, phone (+91 97991 11507), hours, and sameAs profiles to boost Google Maps 3-Pack rank.</li>
+              </ul>
+            </div>
+
+            <div class="admin-card">
+              <h3 style="font-size: 1.05rem; margin-bottom: 12px; color: var(--admin-royal);">Fast System Operations</h3>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" class="btn-admin btn-secondary" onclick="window.tavriconAdminSwitchTab('global-nap')">
+                  📍 Edit Jaipur Business NAP & Schema
+                </button>
+                <button type="button" class="btn-admin btn-secondary" onclick="window.tavriconAdminSwitchTab('services-stats')">
+                  📈 Update ROAS & Revenue Numbers
+                </button>
+                <button type="button" class="btn-admin btn-secondary" onclick="window.tavriconAdminSwitchTab('api-settings')">
+                  ⚙️ Configure Supabase & IndexNow Keys
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             2. TAB: PAGE SEO & METADATA MANAGER
+             ==================================================================== -->
+        <section id="tab-seo-metadata" class="tab-pane">
+          <div class="admin-card">
+            <div class="card-header-flex">
+              <div>
+                <h2>Page SEO & Metadata Manager</h2>
+                <p>Customize individual page titles, descriptions, H1 headlines, and canonical URLs with live character count validation.</p>
+              </div>
+              <div class="page-select-wrap">
+                <label for="seo-page-selector" style="font-size: 0.8rem; color: var(--admin-text-muted); display: block; margin-bottom: 4px;">Select Page to Edit:</label>
+                <select id="seo-page-selector" class="form-control" style="width: auto; min-width: 220px; font-weight: 600;">
+                  <option value="/">Homepage (index.html)</option>
+                  <option value="/services.html">Services (/services.html)</option>
+                  <option value="/work.html">Work & Case Studies (/work.html)</option>
+                  <option value="/landing.html">Performance Landing Page (/landing.html)</option>
+                  <option value="/founder.html">Founder Profile (/founder.html)</option>
+                  <option value="/about.html">About Agency (/about.html)</option>
+                  <option value="/contact.html">Contact Us (/contact.html)</option>
+                </select>
+              </div>
+            </div>
+
+            <form id="page-seo-form" style="margin-top: 20px;">
+              
+              <!-- Page Title with 60-Char Live Counter -->
+              <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <label class="form-label" for="seo-title-input" style="margin-bottom: 0;">
+                    Page Title (&lt;title&gt;) <span style="color: var(--admin-cyan);">*</span>
+                  </label>
+                  <span id="seo-title-counter" class="char-counter">0 / 60 characters</span>
+                </div>
+                <input type="text" id="seo-title-input" class="form-control" placeholder="TAVRICON | Elite Digital Marketing & Growth Agency" required maxlength="120">
+                <span class="field-hint">Google truncates desktop SERP titles beyond 60 characters.</span>
+              </div>
+
+              <!-- Meta Description with 160-Char Live Counter -->
+              <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <label class="form-label" for="seo-desc-input" style="margin-bottom: 0;">
+                    Meta Description <span style="color: var(--admin-cyan);">*</span>
+                  </label>
+                  <span id="seo-desc-counter" class="char-counter">0 / 160 characters</span>
+                </div>
+                <textarea id="seo-desc-input" class="form-control" rows="3" placeholder="TAVRICON is an elite digital marketing & growth agency scaling global brands with Meta Ads, Google Ads, technical SEO infrastructure, and AI marketing." required maxlength="320"></textarea>
+                <span class="field-hint">Optimal sweet spot: 140–160 characters for maximum CTR.</span>
+              </div>
+
+              <!-- H1 Headline -->
+              <div class="form-group">
+                <label class="form-label" for="seo-h1-input">Primary H1 Headline on Page</label>
+                <input type="text" id="seo-h1-input" class="form-control" placeholder="We Scale Brands into Market-Dominating Empires.">
+                <span class="field-hint">The main visible title visitors and crawlers encounter on this page.</span>
+              </div>
+
+              <!-- Canonical URL -->
+              <div class="form-group">
+                <label class="form-label" for="seo-canonical-input">Self-Referencing Canonical URL</label>
+                <input type="url" id="seo-canonical-input" class="form-control" placeholder="https://tavricon.in/">
+                <span class="field-hint">Prevents duplicate content issues and consolidates link equity.</span>
+              </div>
+
+              <!-- OG Image -->
+              <div class="form-group">
+                <label class="form-label" for="seo-og-image">Social Share Image URL (og:image)</label>
+                <input type="text" id="seo-og-image" class="form-control" placeholder="https://tavricon.in/assets/images/logo/tavricon-hero-logo.png">
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn-admin btn-primary">
+                  💾 Save & Publish Page SEO
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             3. TAB: GLOBAL NAP & LOCALBUSINESS SCHEMA
+             ==================================================================== -->
+        <section id="tab-global-nap" class="tab-pane">
+          <div class="admin-card">
+            <h2>Global NAP & LocalBusiness Schema Generator</h2>
+            <p>Manage Tavricon's official Name, Jaipur Address, Phone (+91 97991 11507), Business Hours, and Social Profiles. Valid JSON-LD schema is automatically injected into the homepage.</p>
+
+            <form id="global-nap-form" style="margin-top: 20px;">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="nap-business-name">Official Business Name</label>
+                  <input type="text" id="nap-business-name" class="form-control" value="TAVRICON Digital Marketing Agency" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nap-founder-name">Founder & Strategist Name</label>
+                  <input type="text" id="nap-founder-name" class="form-control" value="Aditya Singh" required>
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="nap-telephone">Phone (E.164 Schema Format)</label>
+                  <input type="text" id="nap-telephone" class="form-control" value="+91-9799111507" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nap-display-phone">Display Phone (Formatted)</label>
+                  <input type="text" id="nap-display-phone" class="form-control" value="+91 97991 11507">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nap-email">Official Contact Email</label>
+                  <input type="email" id="nap-email" class="form-control" value="adityapratapsingh9211@gmail.com" required>
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="nap-street">Street Address</label>
+                  <input type="text" id="nap-street" class="form-control" value="Charan Hostel, Chandpole" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nap-locality">City / Locality</label>
+                  <input type="text" id="nap-locality" class="form-control" value="Jaipur" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nap-region">State / Region</label>
+                  <input type="text" id="nap-region" class="form-control" value="Rajasthan" required>
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="nap-postal">Postal / PIN Code</label>
+                  <input type="text" id="nap-postal" class="form-control" value="302001" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nap-country">Country Code</label>
+                  <input type="text" id="nap-country" class="form-control" value="IN" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nap-hours">Business Opening Hours</label>
+                  <input type="text" id="nap-hours" class="form-control" value="Mo-Sa 09:00-20:00" placeholder="Mo-Sa 09:00-20:00">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="nap-same-as">Verified Social Profile URLs (sameAs - one per line)</label>
+                <textarea id="nap-same-as" class="form-control" rows="3" placeholder="https://instagram.com/ap_singhcharan&#10;https://wa.me/919799111507"></textarea>
+                <span class="field-hint">Google connects your entity graph with your verified social presences.</span>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                <button type="submit" class="btn-admin btn-primary">
+                  💾 Update Business NAP & Schema
+                </button>
+              </div>
+            </form>
+
+            <!-- Live JSON-LD Preview -->
+            <div style="margin-top: 30px;">
+              <h3 style="font-size: 0.95rem; margin-bottom: 8px; color: var(--admin-cyan);">Live LocalBusiness & Organization JSON-LD Output</h3>
+              <pre id="schema-jsonld-preview" class="code-preview-block">Generating preview...</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             4. TAB: SERVICES & STATS EDITOR
+             ==================================================================== -->
+        <section id="tab-services-stats" class="tab-pane">
+          <div class="admin-card">
+            <h2>Services & Stats Editor</h2>
+            <p>Update headline marketing metrics, client ROI numbers, and primary call-to-action button copy.</p>
+
+            <form id="services-stats-form" style="margin-top: 20px;">
+              <h3 style="font-size: 1.05rem; margin-bottom: 16px; color: var(--admin-cyan);">Headline Proof Metrics (Hero Section)</h3>
+              
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="stat-roas">Average Client ROAS Metric</label>
+                  <input type="text" id="stat-roas" class="form-control" value="4.8x" placeholder="4.8x">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="stat-revenue">Total Revenue Scaled Metric</label>
+                  <input type="text" id="stat-revenue" class="form-control" value="$12.4M+" placeholder="$12.4M+">
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="stat-cac">CAC Reduction Average</label>
+                  <input type="text" id="stat-cac" class="form-control" value="-42%" placeholder="-42%">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="stat-retention">90-Day Retention Benchmark</label>
+                  <input type="text" id="stat-retention" class="form-control" value="94.2%" placeholder="94.2%">
+                </div>
+              </div>
+
+              <h3 style="font-size: 1.05rem; margin-top: 24px; margin-bottom: 16px; color: var(--admin-royal);">Primary Call-to-Action (CTA)</h3>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="stat-cta-text">CTA Button Text</label>
+                  <input type="text" id="stat-cta-text" class="form-control" value="Claim Your Growth Audit" placeholder="Claim Your Growth Audit">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="stat-cta-link">CTA Target Destination</label>
+                  <input type="text" id="stat-cta-link" class="form-control" value="#contact" placeholder="#contact or /contact.html">
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+                <button type="submit" class="btn-admin btn-primary">
+                  💾 Save Metrics & CTA
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             5. TAB: CASE STUDIES MANAGER
+             ==================================================================== -->
+        <section id="tab-case-studies" class="tab-pane">
+          <div class="admin-card">
+            <div class="card-header-flex">
+              <div>
+                <h2>Client Case Studies Manager</h2>
+                <p>Manage proven case studies, industry benchmarks, measurable client results, and proof assets.</p>
+              </div>
+              <button type="button" id="btn-create-case-study" class="btn-admin btn-primary">
+                ➕ Add New Case Study
+              </button>
+            </div>
+
+            <!-- Case Studies Table -->
+            <div class="admin-table-wrap" style="margin-top: 20px;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Client Name</th>
+                    <th>Industry</th>
+                    <th>Result Benchmark</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="case-studies-tbody">
+                  <tr>
+                    <td colspan="5" style="text-align: center; padding: 30px; color: var(--admin-text-muted);">
+                      Loading case studies from database...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             6. TAB: BLOG & AEO/GEO INSIGHTS PUBLISHER
+             ==================================================================== -->
+        <section id="tab-blog-publisher" class="tab-pane">
+          <div class="admin-card">
+            <div class="card-header-flex">
+              <div>
+                <h2>Blog & AEO/GEO Insights Publisher</h2>
+                <p>Create, edit, and publish search-dominating articles featuring 40–60 word Direct Answer Boxes (for Google Snippets & AI citations), Markdown content, automatic WebP image compression, and dynamic FAQ builders with valid FAQPage schema.</p>
+              </div>
+              <button type="button" id="btn-create-blog-post" class="btn-admin btn-primary">
+                ✍️ Write New Article
+              </button>
+            </div>
+
+            <!-- Blog Articles Table -->
+            <div class="admin-table-wrap" style="margin-top: 20px;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Article Title</th>
+                    <th>Category</th>
+                    <th>Author</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="blog-posts-tbody">
+                  <tr>
+                    <td colspan="5" style="text-align: center; padding: 30px; color: var(--admin-text-muted);">
+                      Loading articles from database...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             7. TAB: 301 REDIRECTS MANAGER
+             ==================================================================== -->
+        <section id="tab-redirects-manager" class="tab-pane">
+          <div class="admin-card">
+            <h2>301 Permanent Redirect Manager</h2>
+            <p>Map old URL slugs to new URLs so renaming or migrating posts never causes 404 errors or loses backlink equity.</p>
+
+            <form id="redirect-form" style="margin-top: 20px;">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="redirect-from">From URL Path (Old Slug)</label>
+                  <input type="text" id="redirect-from" class="form-control" placeholder="/old-marketing-post" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="redirect-to">To Target URL (New Slug)</label>
+                  <input type="text" id="redirect-to" class="form-control" placeholder="/blog/new-marketing-post" required>
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                <button type="submit" class="btn-admin btn-primary">
+                  ➕ Add 301 Redirect Mapping
+                </button>
+              </div>
+            </form>
+
+            <div class="admin-table-wrap" style="margin-top: 24px;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Old URL Path</th>
+                    <th>Target Destination</th>
+                    <th style="text-align: right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="redirects-tbody">
+                  <tr>
+                    <td colspan="3" style="text-align: center; padding: 30px; color: var(--admin-text-muted);">
+                      No custom redirects configured yet.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+              <button type="button" id="btn-download-redirects" class="btn-admin btn-secondary">
+                📥 Export Redirect Rules (JSON)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             8. TAB: SITEMAP & INDEXNOW
+             ==================================================================== -->
+        <section id="tab-sitemap-indexnow" class="tab-pane">
+          <div class="admin-card">
+            <h2>Auto-Sitemap & IndexNow Fast Ping</h2>
+            <p>Generate a clean, crawler-compliant <code>sitemap.xml</code> including all published pages and articles, and ping Bing & ChatGPT Search instantly using IndexNow API.</p>
+
+            <div style="display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap;">
+              <button type="button" id="btn-generate-sitemap" class="btn-admin btn-primary">
+                🔄 Regenerate Sitemap XML
+              </button>
+              <button type="button" id="btn-download-sitemap" class="btn-admin btn-secondary">
+                📥 Download sitemap.xml
+              </button>
+              <button type="button" id="btn-ping-indexnow" class="btn-admin btn-primary" style="background: linear-gradient(135deg, #10B981, #059669); border-color: #10B981;">
+                ⚡ Ping IndexNow (Bing & ChatGPT)
+              </button>
+            </div>
+
+            <div style="margin-top: 24px;">
+              <h3 style="font-size: 0.95rem; margin-bottom: 8px; color: var(--admin-cyan);">Live Sitemap XML Output</h3>
+              <pre id="sitemap-xml-preview" class="code-preview-block" style="max-height: 320px;">Click "Regenerate Sitemap XML" to view live entries...</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             9. TAB: API & CREDENTIALS SETTINGS
+             ==================================================================== -->
+        <section id="tab-api-settings" class="tab-pane">
+          <div class="admin-card">
+            <h2>Supabase & IndexNow API Credentials</h2>
+            <p>Connect your private Supabase project and IndexNow API key. Credentials persist securely in your browser's encrypted local storage.</p>
+
+            <form id="api-settings-form" style="margin-top: 20px;">
+              <div class="form-group">
+                <label class="form-label" for="cfg-supabase-url">Supabase Project URL</label>
+                <input type="url" id="cfg-supabase-url" class="form-control" placeholder="https://xyzcompany.supabase.co" required>
+                <span class="field-hint">Find this in your Supabase Dashboard &gt; Project Settings &gt; API &gt; Project URL.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-supabase-anon">Supabase Anon Public API Key</label>
+                <input type="text" id="cfg-supabase-anon" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required>
+                <span class="field-hint">Find this in Project Settings &gt; API &gt; Project API Keys &gt; anon / public. Safe for browser usage because Row-Level Security (RLS) protects write access.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-admin-email">Authorized Admin Email</label>
+                <input type="email" id="cfg-admin-email" class="form-control" value="adityapratapsingh9211@gmail.com" required>
+                <span class="field-hint">Must match the authenticated user in Supabase Auth and the <code>is_admin()</code> function in <code>supabase-schema.sql</code>.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfg-indexnow-key">IndexNow API Key (Optional)</label>
+                <input type="text" id="cfg-indexnow-key" class="form-control" placeholder="e.g. 7f3b89a62c4e40279d1a8e2354fbc681">
+                <span class="field-hint">Obtain from Bing Webmaster Tools &gt; IndexNow to instantly alert search bots to published posts.</span>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+                <button type="button" id="btn-test-connection" class="btn-admin btn-secondary">
+                  🔌 Test Supabase Connection
+                </button>
+                <button type="submit" class="btn-admin btn-primary">
+                  💾 Save Credentials
+                </button>
+              </div>
+            </form>
+
+            <div style="margin-top: 30px; padding: 20px; background: var(--admin-bg-surface-2); border-radius: var(--admin-radius-sm); border: 1px solid var(--admin-border-subtle); font-size: 0.88rem; line-height: 1.6;">
+              <h4 style="color: var(--admin-cyan); margin-bottom: 8px;">Database Setup Checklist:</h4>
+              <ol style="padding-left: 20px; color: var(--admin-text-secondary);">
+                <li>Create a free project at <a href="https://supabase.com" target="_blank" rel="noopener" style="color: var(--admin-cyan); text-decoration: underline;">supabase.com</a>.</li>
+                <li>Go to the <strong>SQL Editor</strong> in Supabase and run the script in <code>supabase-schema.sql</code>.</li>
+                <li>Under <strong>Authentication &gt; Users</strong>, click <em>Add User</em> and create <code>adityapratapsingh9211@gmail.com</code> with your chosen password.</li>
+                <li>Copy your Project URL and anon public key into the fields above and click <em>Save Credentials</em>!</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CASE STUDY EDITOR
+       ======================================================================== -->
+  <div id="case-study-modal" class="admin-modal-overlay">
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h3 id="case-study-modal-title" class="admin-modal-title">Add Client Case Study</h3>
+        <button type="button" id="close-case-modal-btn" class="admin-modal-close">&times;</button>
+      </div>
+
+      <form id="case-study-form">
+        <div class="admin-modal-body">
+          <input type="hidden" id="case-id">
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="case-client-name">Client / Brand Name <span style="color: var(--admin-cyan);">*</span></label>
+              <input type="text" id="case-client-name" class="form-control" placeholder="e.g. Lumina Apparel" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="case-industry">Industry Sector <span style="color: var(--admin-cyan);">*</span></label>
+              <input type="text" id="case-industry" class="form-control" placeholder="e.g. D2C Fashion & E-Commerce" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="case-problem">Initial Problem & Bottleneck</label>
+            <textarea id="case-problem" class="form-control" rows="2" placeholder="e.g. Stagnant 1.8x ROAS and rising customer acquisition costs on Meta Ads."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="case-strategy">Strategic Solution Implemented</label>
+            <textarea id="case-strategy" class="form-control" rows="2" placeholder="e.g. Full-funnel creative remixing, server-side tracking, and high-converting landing pages."></textarea>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="case-result-metric">Headline Metric Result <span style="color: var(--admin-cyan);">*</span></label>
+              <input type="text" id="case-result-metric" class="form-control" placeholder="e.g. 5.4x ROAS / +340% Revenue" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="case-result-details">Result Timeframe / Details</label>
+              <input type="text" id="case-result-details" class="form-control" placeholder="e.g. Scaled in 90 days with profitable unit economics">
+            </div>
+          </div>
+
+          <!-- Proof Image Upload Dropzone -->
+          <div class="form-group">
+            <label class="form-label">Proof / Feature Image</label>
+            <div id="case-image-dropzone" class="image-dropzone">
+              <div class="dropzone-icon">🖼️</div>
+              <div class="dropzone-text">Click or drag & drop proof image here</div>
+              <div class="dropzone-subtext">Automatic client-side WebP compression applied before upload</div>
+              <input type="file" id="case-image-file" accept="image/*" style="display: none;">
+            </div>
+
+            <!-- Preview Box -->
+            <div id="case-preview-box" class="image-preview-box" style="display: none; margin-top: 12px;">
+              <img src="" alt="Proof Preview" style="max-height: 140px; border-radius: var(--admin-radius-sm);">
+              <div class="compression-stats" style="font-size: 0.8rem; color: #10B981; margin-top: 6px;"></div>
+            </div>
+
+            <input type="hidden" id="case-image-url">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="case-image-alt">Image Alt Text <span style="color: var(--admin-cyan);">* (Required for SEO & Accessibility)</span></label>
+            <input type="text" id="case-image-alt" class="form-control" placeholder="e.g. Meta Ads ROAS Dashboard growth graph showing 5.4x return" required>
+          </div>
+
+          <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 16px;">
+            <input type="checkbox" id="case-is-published" checked style="width: 18px; height: 18px; accent-color: var(--admin-cyan);">
+            <label for="case-is-published" style="font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-bottom: 0;">
+              Publish Live on Website (work.html)
+            </label>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" onclick="document.getElementById('case-study-modal').style.display='none'" class="btn-admin btn-ghost">Cancel</button>
+          <button type="submit" class="btn-admin btn-primary">Save Case Study</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: BLOG POST & AEO INSIGHTS EDITOR
+       ======================================================================== -->
+  <div id="blog-modal" class="admin-modal-overlay">
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h3 id="blog-modal-title" class="admin-modal-title">Create New Blog & AEO Insight</h3>
+        <button type="button" id="close-blog-modal-btn" class="admin-modal-close">&times;</button>
+      </div>
+
+      <form id="blog-form">
+        <div class="admin-modal-body">
+          <input type="hidden" id="blog-id">
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="blog-title">Article Title <span style="color: var(--admin-cyan);">*</span></label>
+              <input type="text" id="blog-title" class="form-control" placeholder="e.g. The 2026 Meta Ads Scaling Blueprint" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="blog-slug">URL Slug <span style="color: var(--admin-cyan);">*</span></label>
+              <input type="text" id="blog-slug" class="form-control" placeholder="e.g. meta-ads-scaling-blueprint-2026" required>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label" for="blog-category">Category</label>
+              <input type="text" id="blog-category" class="form-control" value="Performance Marketing" placeholder="Category">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="blog-author">Author Name</label>
+              <input type="text" id="blog-author" class="form-control" value="Aditya Pratap Singh, Founder at Tavricon">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="blog-read-time">Read Time</label>
+              <input type="text" id="blog-read-time" class="form-control" value="6 Min Read">
+            </div>
+          </div>
+
+          <!-- Direct Answer Summary Box (40-60 words for AEO/GEO snippets) -->
+          <div class="form-group" style="background: rgba(0, 242, 254, 0.05); padding: 16px; border-radius: var(--admin-radius-sm); border: 1px solid rgba(0, 242, 254, 0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label class="form-label" for="blog-direct-answer" style="color: var(--admin-cyan); margin-bottom: 0;">
+                Direct Answer Summary Box (AEO & Featured Snippet Citation)
+              </label>
+              <span id="blog-direct-answer-counter" class="char-counter">0 words (Target: 40-60 words)</span>
+            </div>
+            <textarea id="blog-direct-answer" class="form-control" rows="3" placeholder="Provide a concise 40-60 word definitive answer to the user's core question. Search engines and AI answer engines (ChatGPT Search, Perplexity, Google Overview) pull this snippet directly."></textarea>
+            <span class="field-hint">Optimized for Google Featured Snippets and LLM Perplexity citations.</span>
+          </div>
+
+          <!-- Markdown Content Body -->
+          <div class="form-group">
+            <label class="form-label" for="blog-content-markdown">Article Body Content (Markdown Supported) <span style="color: var(--admin-cyan);">*</span></label>
+            <textarea id="blog-content-markdown" class="form-control" rows="8" placeholder="Write your full article here using standard Markdown (## Headings, **bold**, lists, quotes)..." required></textarea>
+          </div>
+
+          <!-- Featured Image Dropzone with WebP Compression -->
+          <div class="form-group">
+            <label class="form-label">Featured Article Image</label>
+            <div id="blog-image-dropzone" class="image-dropzone">
+              <div class="dropzone-icon">📷</div>
+              <div class="dropzone-text">Click or drag & drop featured image here</div>
+              <div class="dropzone-subtext">Automatically compresses to next-gen WebP to protect Core Web Vitals (LCP)</div>
+              <input type="file" id="blog-image-file" accept="image/*" style="display: none;">
+            </div>
+
+            <!-- Preview Box -->
+            <div id="blog-preview-box" class="image-preview-box" style="display: none; margin-top: 12px;">
+              <img src="" alt="Article Preview" style="max-height: 140px; border-radius: var(--admin-radius-sm);">
+              <div class="compression-stats" style="font-size: 0.8rem; color: #10B981; margin-top: 6px;"></div>
+            </div>
+
+            <input type="hidden" id="blog-image-url">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="blog-image-alt">Featured Image Alt Text <span style="color: var(--admin-cyan);">* (Required for SEO)</span></label>
+            <input type="text" id="blog-image-alt" class="form-control" placeholder="Descriptive image alt text for search engine crawlers" required>
+          </div>
+
+          <!-- Dynamic FAQ Builder for FAQPage Schema -->
+          <div class="form-group" style="margin-top: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <div>
+                <label class="form-label" style="margin-bottom: 2px;">Dynamic FAQ Builder (FAQPage Schema)</label>
+                <div style="font-size: 0.78rem; color: var(--admin-text-faint);">Each Q&A pair automatically generates valid FAQPage JSON-LD schema on publication.</div>
+              </div>
+              <button type="button" id="btn-add-faq" class="btn-admin btn-secondary" style="font-size: 0.8rem; padding: 6px 14px;">
+                ➕ Add Question
+              </button>
+            </div>
+            
+            <div id="faq-builder-container"></div>
+          </div>
+
+          <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 20px;">
+            <input type="checkbox" id="blog-is-published" checked style="width: 18px; height: 18px; accent-color: var(--admin-cyan);">
+            <label for="blog-is-published" style="font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-bottom: 0;">
+              Publish Live Immediately (Include in Sitemap & IndexNow)
+            </label>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" onclick="document.getElementById('blog-modal').style.display='none'" class="btn-admin btn-ghost">Cancel</button>
+          <button type="submit" class="btn-admin btn-primary">Save & Publish Article</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SCRIPTS: Supabase CDN & Admin Architecture
+       ======================================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/supabase-config.js?v=1.0"></script>
+  <script src="/assets/js/image-compressor.js?v=1.0"></script>
+  <script src="/assets/js/admin.js?v=1.0"></script>
+</body>
+</html>
