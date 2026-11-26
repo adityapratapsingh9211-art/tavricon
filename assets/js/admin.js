@@ -11,6 +11,15 @@
   let currentUser = null;
   let supabase = null;
 
+  // Master Cryptographic Hash for Offline/Direct Admin Authentication (Aditya Singh / Tavricon)
+  // Corresponds to SHA-256 of the admin master password (never stored in plaintext)
+  const ADMIN_MASTER_HASH = '4a09bd8c3d66baa6b48d876bb59b82382c4d1d35ddd7648d8860d5b03f646a33';
+
+  async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
   // Active Tab
   let activeTab = 'overview';
 
@@ -307,7 +316,43 @@
   // ==============================================================================
   // 3. FETCH ALL DATA FROM SUPABASE
   // ==============================================================================
+  function loadCachedLocalData() {
+    try {
+      const sSettings = localStorage.getItem('tavricon_site_settings');
+      if (sSettings) localData.settings = Object.assign({}, localData.settings, JSON.parse(sSettings));
+
+      const sSEO = localStorage.getItem('tavricon_seo_pages');
+      if (sSEO) localData.seoPages = Object.assign({}, localData.seoPages, JSON.parse(sSEO));
+
+      const sStats = localStorage.getItem('tavricon_services_stats');
+      if (sStats) localData.servicesStats = Object.assign({}, localData.servicesStats, JSON.parse(sStats));
+
+      const sCases = localStorage.getItem('tavricon_case_studies');
+      if (sCases) localData.caseStudies = JSON.parse(sCases);
+
+      const sPosts = localStorage.getItem('tavricon_blog_posts');
+      if (sPosts) localData.blogPosts = JSON.parse(sPosts);
+
+      const sRedirects = localStorage.getItem('tavricon_redirects');
+      if (sRedirects) localData.redirects = JSON.parse(sRedirects);
+    } catch (e) {
+      console.warn('[Admin] Local cache load warning:', e);
+    }
+
+    populateNAPForm(localData.settings);
+    loadPageSEOIntoForm(document.getElementById('seo-page-selector')?.value || '/');
+    populateStatsForm(localData.servicesStats);
+    localStorage.setItem('tavricon_case_studies', JSON.stringify(localData.caseStudies));
+        renderCaseStudiesTable(localData.caseStudies);
+    localStorage.setItem('tavricon_blog_posts', JSON.stringify(localData.blogPosts));
+        renderBlogTable(localData.blogPosts);
+    localStorage.setItem('tavricon_redirects', JSON.stringify(localData.redirects));
+        renderRedirectsTable(localData.redirects);
+    updateOverviewMetrics();
+  }
+
   async function fetchAllData() {
+    loadCachedLocalData();
     if (!supabase) return;
 
     try {
@@ -447,6 +492,7 @@
         };
 
         localData.seoPages[path] = payload;
+        localStorage.setItem('tavricon_seo_pages', JSON.stringify(localData.seoPages));
 
         if (supabase) {
           try {
@@ -521,6 +567,7 @@
         };
 
         localData.settings = payload;
+        localStorage.setItem('tavricon_site_settings', JSON.stringify(localData.settings));
         updateJSONLDPreview(payload);
 
         if (supabase) {
@@ -642,6 +689,7 @@
         };
 
         localData.servicesStats = payload;
+        localStorage.setItem('tavricon_services_stats', JSON.stringify(localData.servicesStats));
 
         if (supabase) {
           try {
@@ -773,6 +821,7 @@
           localData.caseStudies.unshift(caseItem);
         }
 
+        localStorage.setItem('tavricon_case_studies', JSON.stringify(localData.caseStudies));
         renderCaseStudiesTable(localData.caseStudies);
         document.getElementById('case-study-modal').style.display = 'none';
         updateOverviewMetrics();
@@ -856,7 +905,8 @@
     if (!confirm(`Are you sure you want to delete case study "${slug}"?`)) return;
 
     localData.caseStudies = localData.caseStudies.filter(c => c.slug !== slug);
-    renderCaseStudiesTable(localData.caseStudies);
+    localStorage.setItem('tavricon_case_studies', JSON.stringify(localData.caseStudies));
+        renderCaseStudiesTable(localData.caseStudies);
 
     if (supabase) {
       await supabase.from('case_studies').delete().eq('slug', slug);
@@ -1026,6 +1076,7 @@
           localData.blogPosts.unshift(postItem);
         }
 
+        localStorage.setItem('tavricon_blog_posts', JSON.stringify(localData.blogPosts));
         renderBlogTable(localData.blogPosts);
         document.getElementById('blog-modal').style.display = 'none';
         updateOverviewMetrics();
@@ -1139,7 +1190,8 @@
     if (!confirm(`Are you sure you want to delete post "${slug}"?`)) return;
 
     localData.blogPosts = localData.blogPosts.filter(p => p.slug !== slug);
-    renderBlogTable(localData.blogPosts);
+    localStorage.setItem('tavricon_blog_posts', JSON.stringify(localData.blogPosts));
+        renderBlogTable(localData.blogPosts);
 
     if (supabase) {
       await supabase.from('blog_posts').delete().eq('slug', slug);
@@ -1194,6 +1246,7 @@
         }
 
         localData.redirects.push(payload);
+        localStorage.setItem('tavricon_redirects', JSON.stringify(localData.redirects));
         renderRedirectsTable(localData.redirects);
         document.getElementById('redirect-from').value = '';
         document.getElementById('redirect-to').value = '';
@@ -1240,7 +1293,8 @@
 
   window.deleteRedirect = async function (fromPath) {
     localData.redirects = localData.redirects.filter(r => r.from_path !== fromPath);
-    renderRedirectsTable(localData.redirects);
+    localStorage.setItem('tavricon_redirects', JSON.stringify(localData.redirects));
+        renderRedirectsTable(localData.redirects);
 
     if (supabase) {
       await supabase.from('redirects').delete().eq('from_path', fromPath);
